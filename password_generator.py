@@ -1,29 +1,55 @@
 import secrets
 import string
 
+DEFAULT_LENGTH = 12
+MAX_LENGTH = 1024
 
-def generate_password(length=12, use_upper=True, use_lower=True, use_digits=True, use_symbols=True):
-    characters = ""
+
+def generate_password(length=DEFAULT_LENGTH, use_upper=True, use_lower=True, use_digits=True, use_symbols=True):
+    """
+    Return a random password of the given length.
+    The password contains at least one character of every selected type.
+    """
+    pools = []
     if use_upper:
-        characters += string.ascii_uppercase
+        pools.append(string.ascii_uppercase)
     if use_lower:
-        characters += string.ascii_lowercase
+        pools.append(string.ascii_lowercase)
     if use_digits:
-        characters += string.digits
+        pools.append(string.digits)
     if use_symbols:
-        characters += string.punctuation
-    if not characters:
+        pools.append(string.punctuation)
+    if not pools:
         raise ValueError("No character types selected.")
-    return "".join(secrets.choice(characters) for _ in range(length))
+    if length < len(pools):
+        raise ValueError(f"Length must be at least {len(pools)} to include every selected character type.")
+
+    # One character from every selected type, the rest from all of them.
+    characters = "".join(pools)
+    password = [secrets.choice(pool) for pool in pools]
+    password += [secrets.choice(characters) for _ in range(length - len(pools))]
+    # Shuffle so the guaranteed characters are not always at the start.
+    secrets.SystemRandom().shuffle(password)
+    return "".join(password)
+
+
+def read_length(text):
+    """Turn the user's input into a valid length, or return None if it is not valid."""
+    try:
+        length = int(text)
+    except ValueError:
+        return None
+    if length < 4 or length > MAX_LENGTH:
+        return None
+    return length
 
 
 def main():
-    try:
-        length_input = input("Enter desired password length: ")
-        length = int(length_input)
-    except ValueError:
-        print("Invalid input; using default length 12.")
-        length = 12
+    length_input = input("Enter desired password length: ")
+    length = read_length(length_input)
+    if length is None:
+        print(f"Invalid length (allowed: 4 to {MAX_LENGTH}); using default length {DEFAULT_LENGTH}.")
+        length = DEFAULT_LENGTH
     password = generate_password(length)
     print(f"Generated password: {password}")
 
