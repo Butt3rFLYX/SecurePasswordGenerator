@@ -1,11 +1,13 @@
 # Secure Password Generator
 
+[![tests](https://github.com/Butt3rFLYX/SecurePasswordGenerator/actions/workflows/tests.yml/badge.svg)](https://github.com/Butt3rFLYX/SecurePasswordGenerator/actions/workflows/tests.yml)
+
 This project provides a simple Python script that generates secure random passwords. It uses Python's `secrets` module to ensure cryptographically strong randomness.
 
 ## Features
 
 * Generate passwords of customizable length
-* Include upper case letters, lower case letters, digits, and symbols
+* Every password contains at least one upper case letter, lower case letter, digit, and symbol
 * Uses cryptographically secure random functions
 
 ## Usage
@@ -15,11 +17,18 @@ This project provides a simple Python script that generates secure random passwo
    ```
    python password_generator.py
    ```  
-3. When prompted, enter the desired password length. The script will output a randomly generated password.
+3. When prompted, enter the desired password length (4 to 1024). The script will output a randomly generated password. If the input is not valid, it uses the default length of 12.
 
 ## Requirements
 
 This script relies only on the Python standard library; no external dependencies are required.
+
+## Running the tests
+
+```
+python -m pip install pytest
+python -m pytest
+```
 
 ## Contributing
 
