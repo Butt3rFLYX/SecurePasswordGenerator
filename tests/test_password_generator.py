@@ -69,3 +69,13 @@ def test_main_falls_back_to_default(monkeypatch, capsys):
     assert "using default length 12" in out
     password = out.strip().splitlines()[-1].removeprefix("Generated password: ")
     assert len(password) == 12
+
+
+@pytest.mark.parametrize("stop", [EOFError, KeyboardInterrupt])
+def test_cancelling_the_prompt_ends_without_a_password(monkeypatch, capsys, stop):
+    def cancelled_input(prompt=""):
+        raise stop
+
+    monkeypatch.setattr("builtins.input", cancelled_input)
+    password_generator.main()
+    assert capsys.readouterr().out == "\nCancelled.\n"

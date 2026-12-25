@@ -45,7 +45,11 @@ def read_length(text):
 
 
 def main():
-    length_input = input("Enter desired password length: ")
+    try:
+        length_input = input("Enter desired password length: ")
+    except (KeyboardInterrupt, EOFError):
+        print("\nCancelled.")
+        return
     length = read_length(length_input)
     if length is None:
         print(f"Invalid length (allowed: 4 to {MAX_LENGTH}); using default length {DEFAULT_LENGTH}.")
