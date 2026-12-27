@@ -79,3 +79,48 @@ def test_cancelling_the_prompt_ends_without_a_password(monkeypatch, capsys, stop
     monkeypatch.setattr("builtins.input", cancelled_input)
     password_generator.main()
     assert capsys.readouterr().out == "\nCancelled.\n"
+
+
+def run_with_options(monkeypatch, capsys, *options):
+    """Run the program with command-line options and return the password. It must not ask anything."""
+    def unexpected_input(prompt=""):
+        raise AssertionError("the program asked for input")
+
+    monkeypatch.setattr("builtins.input", unexpected_input)
+    password_generator.main(options)
+    return capsys.readouterr().out.strip().removeprefix("Generated password: ")
+
+
+def test_length_option(monkeypatch, capsys):
+    assert len(run_with_options(monkeypatch, capsys, "--length", "20")) == 20
+
+
+@pytest.mark.parametrize(
+    "option, left_out",
+    [("--no-upper", string.ascii_uppercase), ("--no-lower", string.ascii_lowercase),
+     ("--no-digits", string.digits), ("--no-symbols", string.punctuation)],
+)
+def test_options_leave_out_only_their_character_type(monkeypatch, capsys, option, left_out):
+    password = run_with_options(monkeypatch, capsys, "--length", "500", option)
+    for pool in (string.ascii_uppercase, string.ascii_lowercase, string.digits, string.punctuation):
+        assert any(c in pool for c in password) == (pool != left_out)
+
+
+def test_program_still_asks_for_the_length_without_the_option(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda prompt="": "30")
+    password_generator.main(["--no-symbols"])
+    password = capsys.readouterr().out.strip().removeprefix("Generated password: ")
+    assert len(password) == 30
+    assert password.isalnum()
+
+
+@pytest.mark.parametrize(
+    "options",
+    [["--length", "3"], ["--length", "1025"], ["--length", "abc"],
+     ["--length", "12", "--no-upper", "--no-lower", "--no-digits", "--no-symbols"]],
+)
+def test_wrong_options_give_an_error_and_no_password(capsys, options):
+    with pytest.raises(SystemExit) as stopped:
+        password_generator.main(options)
+    assert stopped.value.code == 2
+    assert "Generated password" not in capsys.readouterr().out

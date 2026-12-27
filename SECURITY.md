@@ -14,7 +14,7 @@ Fixes are made on the `main` branch.
 ## What is in scope
 
 * generating passwords and checking the length you enter (`password_generator.py`)
-* for example: passwords that are predictable, or that do not contain every character type
+* for example: passwords that are predictable, or that do not contain every selected character type
 
 ## Limits you should know
 
