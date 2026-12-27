@@ -1,5 +1,7 @@
+import argparse
 import secrets
 import string
+import sys
 
 DEFAULT_LENGTH = 12
 MAX_LENGTH = 1024
@@ -44,19 +46,50 @@ def read_length(text):
     return length
 
 
-def main():
+def ask_length():
+    """Ask for the length. Returns None if the user cancels with Ctrl+C or Ctrl+D."""
     try:
         length_input = input("Enter desired password length: ")
     except (KeyboardInterrupt, EOFError):
         print("\nCancelled.")
-        return
+        return None
     length = read_length(length_input)
     if length is None:
         print(f"Invalid length (allowed: 4 to {MAX_LENGTH}); using default length {DEFAULT_LENGTH}.")
         length = DEFAULT_LENGTH
-    password = generate_password(length)
+    return length
+
+
+def main(argv=()):
+    parser = argparse.ArgumentParser(description="Generate a secure random password.")
+    parser.add_argument("--length", help=f"password length, 4 to {MAX_LENGTH} (without it, the program asks)")
+    parser.add_argument("--no-upper", action="store_true", help="leave out upper case letters")
+    parser.add_argument("--no-lower", action="store_true", help="leave out lower case letters")
+    parser.add_argument("--no-digits", action="store_true", help="leave out digits")
+    parser.add_argument("--no-symbols", action="store_true", help="leave out symbols")
+    args = parser.parse_args(argv)
+
+    if args.no_upper and args.no_lower and args.no_digits and args.no_symbols:
+        parser.error("at least one character type is needed")
+
+    if args.length is None:
+        length = ask_length()
+        if length is None:
+            return
+    else:
+        length = read_length(args.length)
+        if length is None:
+            parser.error(f"--length must be a whole number from 4 to {MAX_LENGTH}")
+
+    password = generate_password(
+        length,
+        use_upper=not args.no_upper,
+        use_lower=not args.no_lower,
+        use_digits=not args.no_digits,
+        use_symbols=not args.no_symbols,
+    )
     print(f"Generated password: {password}")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
